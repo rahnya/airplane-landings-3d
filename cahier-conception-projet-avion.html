@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cahier de Conception — Simulateur d'Atterrissage</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap');
+
+  :root {
+    --ink: #0d1117;
+    --ink-muted: #3d4451;
+    --ink-light: #6b7280;
+    --surface: #f7f6f3;
+    --white: #ffffff;
+    --border: #e2e0d9;
+    --accent: #1a3a5c;
+    --accent-light: #e8f0f8;
+    --blue: #2563eb;
+    --green: #16a34a;
+    --red: #dc2626;
+    --amber: #d97706;
+    --rule: 1px solid var(--border);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--ink);
+    background: var(--surface);
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+  }
+
+  /* ── COVER ── */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 4rem 0;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 5rem;
+  }
+
+  .cover-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .cover-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+  }
+
+  .cover-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(42px, 7vw, 72px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin: auto 0;
+    padding: 3rem 0 2rem;
+  }
+
+  .cover-title em {
+    font-style: normal;
+    display: block;
+    font-weight: 300;
+    font-size: 0.55em;
+    letter-spacing: 0.01em;
+    color: var(--ink-muted);
+    margin-bottom: 0.25em;
+  }
+
+  .cover-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2rem;
+    padding-top: 2rem;
+    border-top: var(--rule);
+  }
+
+  .cover-meta-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 4px;
+  }
+  .cover-meta-value { font-weight: 500; font-size: 14px; }
+
+  /* ── SECTIONS ── */
+  section { margin-bottom: 4.5rem; }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .section-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-light);
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 1.5rem 0 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-family: 'Space Mono', monospace;
+  }
+
+  p { color: var(--ink-muted); margin-bottom: 1rem; }
+  p:last-child { margin-bottom: 0; }
+
+  /* ── CHECKLIST ── */
+  .checklist { list-style: none; margin: 1rem 0; }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: var(--rule);
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+  .checklist li:first-child { border-top: var(--rule); }
+
+  .check {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--green);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .check::after { content: '✓'; color: white; font-size: 11px; font-weight: 700; }
+
+  .checklist li strong { color: var(--ink); }
+
+  /* ── CARDS GRID ── */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: var(--rule);
+    margin: 1.5rem 0;
+  }
+
+  .card {
+    background: var(--white);
+    padding: 1.25rem;
+  }
+
+  .card-icon {
+    font-size: 22px;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .card-title { font-weight: 700; font-size: 14px; margin-bottom: 0.4rem; color: var(--ink); }
+  .card-desc { font-size: 13px; color: var(--ink-light); line-height: 1.5; }
+
+  /* ── CODE BLOCKS ── */
+  pre {
+    background: var(--ink);
+    color: #e2e8f0;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    padding: 1.25rem 1.5rem;
+    overflow-x: auto;
+    margin: 1rem 0;
+    border-radius: 2px;
+  }
+
+  code {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    background: #f0ede6;
+    color: var(--accent);
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+
+  pre code { background: none; color: inherit; padding: 0; }
+
+  .kw { color: #93c5fd; }
+  .fn { color: #6ee7b7; }
+  .str { color: #fcd34d; }
+  .cm { color: #6b7280; font-style: italic; }
+
+  /* ── PHASE FLOW ── */
+  .phase-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+  }
+
+  .phase {
+    background: var(--white);
+    border: var(--rule);
+    padding: 0.6rem 1rem;
+    font-size: 13px;
+    font-family: 'Space Mono', monospace;
+    white-space: nowrap;
+    position: relative;
+  }
+
+  .phase-arrow {
+    font-size: 12px;
+    color: var(--ink-light);
+    padding: 0 0.25rem;
+    flex-shrink: 0;
+  }
+
+  .phase.active { background: var(--accent); color: white; border-color: var(--accent); }
+  .phase-sub { font-size: 10px; color: var(--ink-light); display: block; margin-top: 2px; }
+  .phase.active .phase-sub { color: rgba(255,255,255,0.6); }
+
+  /* ── FILE STRUCTURE ── */
+  .file-tree {
+    font-family: 'Space Mono', monospace;
+    font-size: 12.5px;
+    background: var(--white);
+    border: var(--rule);
+    padding: 1.25rem 1.5rem;
+    line-height: 2;
+    margin: 1rem 0;
+  }
+
+  .file-dir { color: var(--ink); font-weight: 700; }
+  .file-ts { color: var(--blue); }
+  .file-comment { color: var(--ink-light); margin-left: 1rem; }
+
+  /* ── TABLE ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin: 1rem 0;
+  }
+
+  th {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-light);
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  td {
+    padding: 0.65rem 0.75rem;
+    border-bottom: var(--rule);
+    color: var(--ink-muted);
+    vertical-align: top;
+  }
+
+  td:first-child { color: var(--ink); font-weight: 500; }
+
+  .badge {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .badge-green { background: #dcfce7; color: #15803d; }
+  .badge-blue  { background: #dbeafe; color: #1d4ed8; }
+  .badge-amber { background: #fef3c7; color: #b45309; }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-left: 3px solid var(--accent);
+    padding: 1rem 1.25rem;
+    background: var(--accent-light);
+    margin: 1.5rem 0;
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+
+  .callout strong { color: var(--ink); }
+
+  /* ── DIVIDER ── */
+  hr { border: none; border-top: var(--rule); margin: 2.5rem 0; }
+
+  /* ── COLOR SWATCHES ── */
+  .swatches { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1rem 0; }
+  .swatch { display: flex; align-items: center; gap: 0.5rem; font-size: 13px; color: var(--ink-muted); }
+  .swatch-dot { width: 16px; height: 16px; border-radius: 50%; border: var(--rule); flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════ COVER -->
+<div class="cover">
+  <div class="cover-top">
+    <span class="cover-label">Projet 3D — BabylonJS</span>
+    <span class="cover-label">Développement 3D Web</span>
+  </div>
+
+  <h1 class="cover-title">
+    <em>Cahier de conception</em>
+    Simulateur<br>d'Atterrissage
+  </h1>
+
+  <div class="cover-bottom">
+    <div>
+      <div class="cover-meta-label">Technologie</div>
+      <div class="cover-meta-value">BabylonJS + Havok</div>
+    </div>
+    <div>
+      <div class="cover-meta-label">Langage</div>
+      <div class="cover-meta-value">TypeScript / Vite</div>
+    </div>
+    <div>
+      <div class="cover-meta-label">Type</div>
+      <div class="cover-meta-value">Mini-jeu 3D interactif</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════ 01 — PRÉSENTATION -->
+<section>
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Présentation du projet</h2>
+  </div>
+
+  <p>
+    Ce projet est un mini-jeu 3D de gestion du trafic aérien, développé avec <strong>BabylonJS</strong>
+    et le moteur physique <strong>Havok</strong>. Le joueur doit autoriser l'atterrissage de trois avions
+    dans le bon ordre pour éviter les collisions sur la piste.
+  </p>
+
+  <p>
+    L'objectif pédagogique est la maîtrise des bases du développement 3D temps réel dans le navigateur :
+    physique, matériaux, événements souris, animation et interface.
+  </p>
+
+  <div class="callout">
+    <strong>Concept de jeu :</strong> Trois avions flottent en attente d'autorisation. Le joueur doit
+    cliquer sur les boutons de la tour de contrôle dans le bon ordre (le plus loin d'abord).
+    Si deux avions se percutent → <strong>Game Over</strong>. Si les trois se garent sans incident → <strong>Victoire</strong>.
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════ 02 — CAHIER DES CHARGES -->
+<section>
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Respect du cahier des charges</h2>
+  </div>
+
+  <ul class="checklist">
+    <li>
+      <span class="check"></span>
+      <div>
+        <strong>Sol — physique statique</strong><br>
+        La piste d'atterrissage est une <code>CreateBox</code> avec <code>mass: 0</code> dans Havok
+        — elle ne bouge jamais et sert de sol physique solide.
+      </div>
+    </li>
+    <li>
+      <span class="check"></span>
+      <div>
+        <strong>Personnage — capsule, physique dynamique</strong><br>
+        Chaque avion est une <code>CreateCapsule</code> avec <code>mass: 1</code>.
+        La gravité peut être activée/désactivée dynamiquement via <code>setGravityFactor()</code>.
+      </div>
+    </li>
+    <li>
+      <span class="check"></span>
+      <div>
+        <strong>3 matériaux minimum</strong><br>
+        Piste (gris foncé) · Avions (blanc teinté par couleur) · Boutons (couleur pleine + émission)
+        · Zones de parking (semi-transparentes) · Matériau hover. Soit 5 types distincts au total.
+      </div>
+    </li>
+    <li>
+      <span class="check"></span>
+      <div>
+        <strong>Événement souris</strong><br>
+        Chaque bouton détecte le <strong>survol</strong> (changement de matériau → blanc lumineux)
+        et le <strong>clic</strong> (déclenchement de l'atterrissage + désactivation grise du bouton).
+      </div>
+    </li>
+    <li>
+      <span class="check"></span>
+      <div>
+        <strong>Divers — élément vu en cours</strong><br>
+        Interface HUD (<em>Head-Up Display</em>) créée en HTML/CSS par-dessus la scène 3D :
+        compteur d'avions parkés, instructions de jeu, overlays Game Over et Victoire.
+        Également utilisation de <code>onBeforeRenderObservable</code> pour la boucle de jeu.
+      </div>
+    </li>
+    <li>
+      <span class="check"></span>
+      <div>
+        <strong>Mécanique 1 — Autorisation et atterrissage</strong><br>
+        Clic sur le bouton → l'avion quitte son vol stationnaire et effectue une chute physique réelle
+        (Havok gère la trajectoire). La collision avec le sol est détectée via <code>getCollisionObservable()</code>.
+      </div>
+    </li>
+    <li>
+      <span class="check"></span>
+      <div>
+        <strong>Mécanique 2 — Roulage et parking</strong><br>
+        Après l'atterrissage, l'avion roule sur la piste jusqu'à sa zone colorée assignée,
+        puis effectue une rotation de 90° pour se garer. Il s'immobilise exactement sur son emplacement.
+      </div>
+    </li>
+  </ul>
+</section>
+
+
+<!-- ══════════════════════════════════════════ 03 — ARCHITECTURE -->
+<section>
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">Architecture du code</h2>
+  </div>
+
+  <p>Le projet est structuré en modules TypeScript indépendants, compilés avec Vite.</p>
+
+  <div class="file-tree">
+    <div><span class="file-dir">projet-avion/</span></div>
+    <div>&nbsp;&nbsp;<span class="file-dir">src/components/</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file-ts">init.ts</span><span class="file-comment">← Moteur, scène, caméra, lumière</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file-ts">physic.ts</span><span class="file-comment">← Initialisation Havok (async)</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file-ts">base.ts</span><span class="file-comment">← Piste, parkings, socle boutons</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file-ts">Plane.ts</span><span class="file-comment">← Classe Plane (avion + bouton + logique)</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file-ts">game.ts</span><span class="file-comment">← Boucle de jeu, détection collision</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file-ts">ui.ts</span><span class="file-comment">← HUD, Game Over, Victoire</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="file-ts">debug.ts</span><span class="file-comment">← Inspecteur BabylonJS</span></div>
+    <div>&nbsp;&nbsp;<span class="file-ts">main.ts</span><span class="file-comment">← Point d'entrée, orchestre tout</span></div>
+    <div>&nbsp;&nbsp;<span class="file-dir">public/</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;HavokPhysics.wasm<span class="file-comment">← Moteur physique compilé</span></div>
+  </div>
+
+  <h3>Rôle de chaque fichier</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Fichier</th>
+        <th>Responsabilité</th>
+        <th>Exporte</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>init.ts</td>
+        <td>Crée le moteur WebGL, la scène, la caméra orbitale et la lumière ambiante. Point de départ de tout.</td>
+        <td><code>engine</code>, <code>scene</code></td>
+      </tr>
+      <tr>
+        <td>physic.ts</td>
+        <td>Charge le fichier <code>.wasm</code> de Havok (asynchrone) et active la physique avec gravité −9.81 sur Y.</td>
+        <td><code>initPhysics()</code></td>
+      </tr>
+      <tr>
+        <td>base.ts</td>
+        <td>Construit la piste (physique statique), les lignes blanches, les 3 zones de parking colorées et le socle des boutons.</td>
+        <td><code>PARK_SPOTS</code>, <code>groundBody</code>, <code>createBase()</code></td>
+      </tr>
+      <tr>
+        <td>Plane.ts</td>
+        <td>Classe qui encapsule toute la logique d'un avion : mesh, bouton, physique, événements souris, machine à états.</td>
+        <td>classe <code>Plane</code></td>
+      </tr>
+      <tr>
+        <td>game.ts</td>
+        <td>Instancie les 3 avions, lance la boucle de rendu, détecte les collisions entre avions, gère victoire/défaite.</td>
+        <td><code>initGame()</code></td>
+      </tr>
+      <tr>
+        <td>ui.ts</td>
+        <td>Crée le HUD HTML (compteur), les overlays Game Over et Victoire injectés dans le DOM.</td>
+        <td><code>initUI()</code>, <code>updateCounter()</code>, <code>showGameOver()</code>, <code>showVictory()</code></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+
+<!-- ══════════════════════════════════════════ 04 — PHYSIQUE -->
+<section>
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <h2 class="section-title">Système physique (Havok)</h2>
+  </div>
+
+  <p>
+    BabylonJS utilise <strong>Havok</strong> comme moteur physique. Il est chargé depuis un fichier
+    <code>.wasm</code> compilé en WebAssembly, ce qui lui donne des performances quasi-natives dans le navigateur.
+  </p>
+
+  <div class="cards">
+    <div class="card">
+      <span class="card-icon">⬛</span>
+      <div class="card-title">Sol — statique</div>
+      <div class="card-desc"><code>mass: 0</code> — Havok ne peut pas le déplacer. Il est simplement un obstacle physique fixe. Exporte <code>groundBody</code> pour la détection de collision.</div>
+    </div>
+    <div class="card">
+      <span class="card-icon">💊</span>
+      <div class="card-title">Avion — dynamique</div>
+      <div class="card-desc"><code>mass: 1</code> — soumis à la gravité. Au départ : <code>gravityFactor(0)</code> pour flotter. Au clic : <code>gravityFactor(1)</code> pour la chute réelle.</div>
+    </div>
+    <div class="card">
+      <span class="card-icon">🔒</span>
+      <div class="card-title">Rotation bloquée</div>
+      <div class="card-desc"><code>inertia: Vector3.Zero()</code> empêche Havok de faire basculer la capsule au contact du sol ou lors des chocs.</div>
+    </div>
+    <div class="card">
+      <span class="card-icon">💥</span>
+      <div class="card-title">Collision réelle</div>
+      <div class="card-desc"><code>getCollisionObservable()</code> détecte le vrai contact physique Havok entre la capsule et le sol — pas une simple vérification de position Y.</div>
+    </div>
+  </div>
+
+  <pre><code><span class="cm">// Extrait simplifié de physic.ts</span>
+<span class="kw">const</span> havok = <span class="kw">await</span> <span class="fn">HavokPhysics</span>({ locateFile: () => <span class="str">"/HavokPhysics.wasm"</span> });
+scene.<span class="fn">enablePhysics</span>(<span class="kw">new</span> <span class="fn">Vector3</span>(0, -9.81, 0), <span class="kw">new</span> <span class="fn">HavokPlugin</span>(true, havok));
+
+<span class="cm">// Sol statique — mass:0</span>
+<span class="kw">new</span> <span class="fn">PhysicsAggregate</span>(ground, PhysicsShapeType.BOX, { mass: 0 }, scene);
+
+<span class="cm">// Avion dynamique — gravité activée uniquement au moment de l'atterrissage</span>
+body.<span class="fn">setGravityFactor</span>(0);  <span class="cm">// en vol</span>
+body.<span class="fn">setGravityFactor</span>(1);  <span class="cm">// au clic → chute libre</span></code></pre>
+</section>
+
+
+<!-- ══════════════════════════════════════════ 05 — MACHINE À ÉTATS -->
+<section>
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <h2 class="section-title">Machine à états — cycle de vie d'un avion</h2>
+  </div>
+
+  <p>
+    Chaque avion passe par 5 états distincts, gérés dans la méthode <code>update()</code>
+    appelée à chaque frame par la boucle de rendu via <code>onBeforeRenderObservable</code>.
+  </p>
+
+  <div class="phase-flow">
+    <div class="phase active">
+      flying
+      <span class="phase-sub">flottement sin.</span>
+    </div>
+    <div class="phase-arrow">→ clic</div>
+    <div class="phase">
+      landing
+      <span class="phase-sub">chute Havok</span>
+    </div>
+    <div class="phase-arrow">→ contact sol</div>
+    <div class="phase">
+      rolling
+      <span class="phase-sub">vélocité Z</span>
+    </div>
+    <div class="phase-arrow">→ parkZ atteint</div>
+    <div class="phase">
+      parking
+      <span class="phase-sub">rotation 90°</span>
+    </div>
+    <div class="phase-arrow">→ done</div>
+    <div class="phase">
+      parked
+      <span class="phase-sub">immobile</span>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Phase</th><th>Ce qui se passe</th><th>Transition vers</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="badge badge-blue">flying</span></td>
+        <td>L'avion oscille doucement (<code>Math.sin</code>). Gravité désactivée. Bouton cliquable.</td>
+        <td>Clic bouton → <code>landing</code></td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-amber">landing</span></td>
+        <td>Gravité réactivée. Chute libre gérée par Havok. Les axes X et Z sont verrouillés pour une descente droite.</td>
+        <td>Contact sol (Havok) → <code>rolling</code></td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-amber">rolling</span></td>
+        <td>Gravité coupée. Hauteur maintenue à Y=0.9. Vélocité constante sur Z vers la zone de parking.</td>
+        <td><code>position.z ≥ parkZ</code> → <code>parking</code></td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-amber">parking</span></td>
+        <td>Rotation interpolée (lerp 8%) de <code>rotation.x=π/2</code> vers <code>rotation.z=π/2</code> : l'avion pivote de 90°.</td>
+        <td>Écart rotation &lt; 0.01 → <code>parked</code></td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-green">parked</span></td>
+        <td>Vélocité forcée à zéro à chaque frame pour éviter les micro-glissements Havok.</td>
+        <td>—</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+
+<!-- ══════════════════════════════════════════ 06 — GAMEPLAY -->
+<section>
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <h2 class="section-title">Logique de jeu</h2>
+  </div>
+
+  <h3>Disposition des avions</h3>
+
+  <table>
+    <thead>
+      <tr><th>Avion</th><th>Couleur</th><th>Départ Z</th><th>Parking Z</th><th>Ordre correct</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Avion 0</td>
+        <td><span class="badge badge-blue">Bleu</span></td>
+        <td>z = −28</td>
+        <td>z = 34 (fond)</td>
+        <td>1er à envoyer</td>
+      </tr>
+      <tr>
+        <td>Avion 1</td>
+        <td><span class="badge badge-green">Vert</span></td>
+        <td>z = −18</td>
+        <td>z = 22 (milieu)</td>
+        <td>2e à envoyer</td>
+      </tr>
+      <tr>
+        <td>Avion 2</td>
+        <td style="color: var(--red);">Rouge</td>
+        <td>z = −8</td>
+        <td>z = 10 (début)</td>
+        <td>3e à envoyer</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Pourquoi cet ordre ?</strong> Si le joueur envoie le Rouge en premier (parking z=10), il bloque la piste.
+    Le Vert ou le Bleu qui arrive ensuite le percute → collision → Game Over.
+    La bonne stratégie est toujours d'envoyer l'avion dont le parking est le plus loin en premier.
+  </div>
+
+  <h3>Détection de collision</h3>
+
+  <p>
+    À chaque frame, <code>game.ts</code> compare toutes les paires d'avions via
+    <code>Vector3.Distance()</code>. Si la distance est inférieure à <strong>5.5 unités</strong>
+    (la longueur d'une capsule) et qu'au moins l'un des deux n'est pas en vol, c'est une collision.
+    La seule paire ignorée : deux avions tous les deux encore en vol (<code>flying + flying</code>).
+  </p>
+
+  <pre><code><span class="kw">for</span> (<span class="kw">let</span> i = 0; i &lt; planes.length; i++) {
+  <span class="kw">for</span> (<span class="kw">let</span> j = i + 1; j &lt; planes.length; j++) {
+    <span class="kw">if</span> (a.phase === <span class="str">"flying"</span> && b.phase === <span class="str">"flying"</span>) <span class="kw">continue</span>;
+    <span class="kw">const</span> dist = Vector3.<span class="fn">Distance</span>(a.<span class="fn">getPosition</span>(), b.<span class="fn">getPosition</span>());
+    <span class="kw">if</span> (dist &lt; 5.5) { <span class="fn">showGameOver</span>(); <span class="kw">return</span>; }
+  }
+}</code></pre>
+</section>
+
+
+<!-- ══════════════════════════════════════════ 07 — MATÉRIAUX & VISUEL -->
+<section>
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <h2 class="section-title">Matériaux et charte visuelle</h2>
+  </div>
+
+  <p>Tous les matériaux utilisent <code>StandardMaterial</code> de BabylonJS avec <code>diffuseColor</code> et <code>emissiveColor</code>.</p>
+
+  <div class="swatches">
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#595959;"></div>
+      Piste — gris foncé
+    </div>
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#f2f2f5;border:1px solid #ccc;"></div>
+      Avions — blanc teinté
+    </div>
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#3366ff;"></div>
+      Bouton bleu
+    </div>
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#33d97f;"></div>
+      Bouton vert
+    </div>
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#ff4040;"></div>
+      Bouton rouge
+    </div>
+    <div class="swatch">
+      <div class="swatch-dot" style="background:#666;"></div>
+      Bouton désactivé
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>Matériau</th><th>Appliqué à</th><th>Particularité</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>M_Ground</td>
+        <td>Piste</td>
+        <td>Gris uniforme, aucune émission</td>
+      </tr>
+      <tr>
+        <td>M_Plane_N</td>
+        <td>Chaque avion</td>
+        <td><code>Color3.Lerp(White, color, 0.25)</code> — blanc à 75% teinté</td>
+      </tr>
+      <tr>
+        <td>M_Btn_N</td>
+        <td>Chaque bouton</td>
+        <td>Couleur pleine + émission à 30% pour un léger glow</td>
+      </tr>
+      <tr>
+        <td>M_BtnHover_N</td>
+        <td>Bouton au survol</td>
+        <td>Blanc pur + émission colorée à 60%</td>
+      </tr>
+      <tr>
+        <td>M_Spot_N</td>
+        <td>Zones de parking</td>
+        <td><code>alpha: 0.5</code> — semi-transparent sur la piste</td>
+      </tr>
+      <tr>
+        <td>M_Line_Z</td>
+        <td>Lignes de piste</td>
+        <td>Blanc cassé, légèrement surélevées</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+
+<!-- ══════════════════════════════════════════ 08 — STACK TECHNIQUE -->
+<section>
+  <div class="section-header">
+    <span class="section-num">08</span>
+    <h2 class="section-title">Stack technique</h2>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <span class="card-icon">🔺</span>
+      <div class="card-title">BabylonJS</div>
+      <div class="card-desc">Moteur 3D WebGL. Gère le rendu, la scène, les caméras, les meshes, les matériaux et les ActionManagers.</div>
+    </div>
+    <div class="card">
+      <span class="card-icon">⚙️</span>
+      <div class="card-title">Havok Physics</div>
+      <div class="card-desc">Moteur physique haute performance compilé en WebAssembly. Gère les collisions, la gravité et les corps rigides.</div>
+    </div>
+    <div class="card">
+      <span class="card-icon">🔷</span>
+      <div class="card-title">TypeScript</div>
+      <div class="card-desc">Typage statique pour détecter les erreurs à la compilation. Les interfaces et types (<code>PlanePhase</code>) structurent le code.</div>
+    </div>
+    <div class="card">
+      <span class="card-icon">⚡</span>
+      <div class="card-title">Vite</div>
+      <div class="card-desc">Bundler ultra-rapide avec hot-reload. Gère les assets <code>.wasm</code> via la config <code>assetsInclude</code>.</div>
+    </div>
+  </div>
+
+  <h3>Commandes</h3>
+  <pre><code><span class="kw">npm</span> create vite@latest projet-avion -- --template vanilla-ts
+<span class="kw">npm</span> install @babylonjs/core @babylonjs/havok @babylonjs/inspector
+<span class="kw">npm</span> run dev     <span class="cm"># démarrer le serveur de développement</span>
+<span class="kw">npm</span> run build   <span class="cm"># compiler pour la production</span></code></pre>
+</section>
+
+</body>
+</html>
